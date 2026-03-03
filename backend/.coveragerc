@@ -1,0 +1,21 @@
+[run]
+branch = True
+
+source =
+    library
+    config
+
+omit =
+    */migrations/*
+    */tests/*
+    */__init__.py
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+
+[report]
+show_missing = True
+
+skip_covered = True
+
+fail_under = 60

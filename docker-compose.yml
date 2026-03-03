@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: library
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library -d library"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    command: >
+      sh -lc "python manage.py runserver 0.0.0.0:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      CI: "true"
+      VITE_PROXY_TARGET: "http://backend:8000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: >
+      sh -lc "corepack enable && pnpm install && pnpm dev --host 0.0.0.0 --port 5173"
+
+  init:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      PGPASSWORD: library
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -lc "
+      echo 'Running makemigrations...' &&
+      python manage.py makemigrations &&
+      echo 'Running migrate...' &&
+      python manage.py migrate &&
+      echo 'Importing backup.sql...' &&
+      psql -h db -U library -d library -f /app/backup.sql &&
+      echo 'Init finished.'
+      "
+    restart: "no"
+
+volumes:
+  pgdata:
+  frontend_node_modules:

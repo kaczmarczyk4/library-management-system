@@ -1,0 +1,14 @@
+node_modules
+
+.idea
+.vscode
+
+dist
+build
+
+coverage
+tsconfig.tsbuildinfo
+*.log
+
+pnpm-lock.yaml
+README.md

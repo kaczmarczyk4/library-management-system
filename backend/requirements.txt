@@ -1,0 +1,28 @@
+# prod
+django~=5.2
+djangorestframework~=3.16
+djangorestframework-simplejwt~=5.5
+django-cors-headers~=4.9
+django-filter~=25.2
+psycopg2-binary~=2.9
+pillow~=12.0
+python-dotenv~=1.2
+reportlab~=4.4
+requests~=2.32
+
+# dev
+mypy~=1.19
+django-stubs~=5.2
+django-stubs-ext~=5.2
+djangorestframework-stubs~=3.16
+types-django-filter~=25.2
+types-reportlab~=4.4
+black~=25.12
+
+# test
+pytest~=9.0
+pytest-django~=4.11
+model-bakery~=1.21
+pytest-cov~=7.0
+pytest-mock~=3.15
+freezegun~=1.5
